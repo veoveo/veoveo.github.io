@@ -33,9 +33,22 @@ Object.assign(
             "0 0 6px rgba(0,0,0,0.5)",
         transition:
             "background-color 0.2s ease",
-        pointerEvents: "none"
+        pointerEvents: "none",
+        alignItems: "center",
+        display: "flex"
     }
 );
+
+const span = document.createElement("span");
+
+Object.assign(span.style, {
+    color: "white",
+    marginLeft: "20px"
+});
+
+span.textContent = document.cookie.split("username=")[1].split(";")[0];
+
+connectionIndicator.appendChild(span);
 
 function addConnectionIndicator() {
 
