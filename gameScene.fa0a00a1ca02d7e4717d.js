@@ -823,6 +823,7 @@
 
 //   console.log("✅ XHR hook đã được cài");
 // })();
+let runing = 0;
 "use strict";
 (window.webpackChunkblock_blast_fe = window.webpackChunkblock_blast_fe || []).push([[991], {
     10838(e, t, o) {
@@ -2720,8 +2721,8 @@
                 e.querySelector("#autoplay-start").style.cssText = "padding:8px 16px;font-size:14px;cursor:pointer;border-radius:6px;background:#4CAF50;color:#fff;border:none;",
                 e.querySelector("#autoplay-stop").style.cssText = "padding:8px 16px;font-size:14px;cursor:pointer;border-radius:6px;background:#f44336;color:#fff;border:none;",
                 e.querySelector("#doiacc").style.cssText = "padding:8px 16px;font-size:14px;cursor:pointer;border-radius:6px;background:#005ae0;color:#fff;border:none;",
-                e.querySelector("#autoplay-start").onclick = ()=>{this._autoPlayEnabled=!0,this.startAutoPlay()},
-                e.querySelector("#autoplay-stop").onclick = ()=>{this.stopAutoPlay()},
+                e.querySelector("#autoplay-start").onclick = ()=>{runing=1,this._autoPlayEnabled=!0,this.startAutoPlay()},
+                e.querySelector("#autoplay-stop").onclick = ()=>{runing=0,this.stopAutoPlay()},
                 e.querySelector("#doiacc").onclick = ()=>{window.location.href = "https://shopee.vn/user"},
                 document.body.appendChild(e),
                 this._autoPlayOverlay = e
