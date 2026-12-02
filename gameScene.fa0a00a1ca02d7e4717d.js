@@ -1,696 +1,696 @@
-const WS_URL =
-    "wss://blockgame-ws.phanchau00005.workers.dev/ws/room1";
+// const WS_URL =
+//     "wss://blockgame-ws.phanchau00005.workers.dev/ws/room1";
 
-const pendingRequests = new Map();
+// const pendingRequests = new Map();
 
-let wsB = null;
-let reconnectTimer = null;
-let reconnectAttempts = 0;
-let manuallyClosed = false;
-let scoreTarger = 30000;
+// let wsB = null;
+// let reconnectTimer = null;
+// let reconnectAttempts = 0;
+// let manuallyClosed = false;
+// let scoreTarger = 30000;
 
-const RECONNECT_DELAY = 3000;
-const MAX_RECONNECT_DELAY = 30000;
+// const RECONNECT_DELAY = 3000;
+// const MAX_RECONNECT_DELAY = 30000;
 
-const connectionIndicator =
-    document.createElement("div");
+// const connectionIndicator =
+//     document.createElement("div");
 
-connectionIndicator.id =
-    "ws-connection-indicator";
+// connectionIndicator.id =
+//     "ws-connection-indicator";
 
-Object.assign(
-    connectionIndicator.style,
-    {
-        position: "fixed",
-        top: "10px",
-        left: "10px",
-        width: "12px",
-        height: "12px",
-        borderRadius: "50%",
-        backgroundColor: "red",
-        zIndex: "2147483647",
-        boxShadow:
-            "0 0 6px rgba(0,0,0,0.5)",
-        transition:
-            "background-color 0.2s ease",
-        pointerEvents: "none",
-        alignItems: "center",
-        display: "flex"
-    }
-);
+// Object.assign(
+//     connectionIndicator.style,
+//     {
+//         position: "fixed",
+//         top: "10px",
+//         left: "10px",
+//         width: "12px",
+//         height: "12px",
+//         borderRadius: "50%",
+//         backgroundColor: "red",
+//         zIndex: "2147483647",
+//         boxShadow:
+//             "0 0 6px rgba(0,0,0,0.5)",
+//         transition:
+//             "background-color 0.2s ease",
+//         pointerEvents: "none",
+//         alignItems: "center",
+//         display: "flex"
+//     }
+// );
 
-const span = document.createElement("span");
+// const span = document.createElement("span");
 
-Object.assign(span.style, {
-    color: "white",
-    marginLeft: "20px"
-});
+// Object.assign(span.style, {
+//     color: "white",
+//     marginLeft: "20px"
+// });
 
-span.textContent = document.cookie.split("username=")[1].split(";")[0];
+// span.textContent = document.cookie.split("username=")[1].split(";")[0];
 
-connectionIndicator.appendChild(span);
+// connectionIndicator.appendChild(span);
 
-function addConnectionIndicator() {
+// function addConnectionIndicator() {
 
-    if (
-        document.getElementById(
-            "ws-connection-indicator"
-        )
-    ) {
-        return;
-    }
+//     if (
+//         document.getElementById(
+//             "ws-connection-indicator"
+//         )
+//     ) {
+//         return;
+//     }
 
-    if (
-        document.body
-    ) {
+//     if (
+//         document.body
+//     ) {
 
-        document.body.appendChild(
-            connectionIndicator
-        );
+//         document.body.appendChild(
+//             connectionIndicator
+//         );
 
-    } else {
+//     } else {
 
-        window.addEventListener(
-            "DOMContentLoaded",
-            () => {
+//         window.addEventListener(
+//             "DOMContentLoaded",
+//             () => {
 
-                if (
-                    !document.getElementById(
-                        "ws-connection-indicator"
-                    )
-                ) {
+//                 if (
+//                     !document.getElementById(
+//                         "ws-connection-indicator"
+//                     )
+//                 ) {
 
-                    document.body.appendChild(
-                        connectionIndicator
-                    );
+//                     document.body.appendChild(
+//                         connectionIndicator
+//                     );
 
-                }
+//                 }
 
-            },
-            {
-                once: true
-            }
-        );
+//             },
+//             {
+//                 once: true
+//             }
+//         );
 
-    }
+//     }
 
-}
+// }
 
-addConnectionIndicator();
+// addConnectionIndicator();
 
-function setConnectionStatus(
-    connected
-) {
+// function setConnectionStatus(
+//     connected
+// ) {
 
-    connectionIndicator.style.backgroundColor =
-        connected
-            ? "green"
-            : "red";
+//     connectionIndicator.style.backgroundColor =
+//         connected
+//             ? "green"
+//             : "red";
 
-}
+// }
 
-function connectWebSocket() {
+// function connectWebSocket() {
 
-    if (
-        manuallyClosed
-    ) {
-        return;
-    }
+//     if (
+//         manuallyClosed
+//     ) {
+//         return;
+//     }
 
-    if (
-        wsB &&
-        (
-            wsB.readyState ===
-                WebSocket.CONNECTING ||
-            wsB.readyState ===
-                WebSocket.OPEN
-        )
-    ) {
-        return;
-    }
+//     if (
+//         wsB &&
+//         (
+//             wsB.readyState ===
+//                 WebSocket.CONNECTING ||
+//             wsB.readyState ===
+//                 WebSocket.OPEN
+//         )
+//     ) {
+//         return;
+//     }
 
-    setConnectionStatus(false);
+//     setConnectionStatus(false);
 
-    const socket =
-        new WebSocket(
-            WS_URL
-        );
+//     const socket =
+//         new WebSocket(
+//             WS_URL
+//         );
 
-    wsB = socket;
+//     wsB = socket;
 
-    let connectionTimeout =
-    setTimeout(
-        () => {
+//     let connectionTimeout =
+//     setTimeout(
+//         () => {
 
-            if (
-                socket.readyState ===
-                WebSocket.CONNECTING
-            ) {
+//             if (
+//                 socket.readyState ===
+//                 WebSocket.CONNECTING
+//             ) {
 
-                try {
-                    socket.close();
-                } catch (
-                    error
-                ) {}
+//                 try {
+//                     socket.close();
+//                 } catch (
+//                     error
+//                 ) {}
 
-            }
+//             }
 
-        },
-        1000
-    );
+//         },
+//         1000
+//     );
 
-    socket.onopen = () => {
+//     socket.onopen = () => {
         
-        clearTimeout(
-            connectionTimeout
-        );
+//         clearTimeout(
+//             connectionTimeout
+//         );
         
-        setConnectionStatus(true);
+//         setConnectionStatus(true);
 
-        reconnectAttempts = 0;
+//         reconnectAttempts = 0;
 
-        if (
-            reconnectTimer
-        ) {
+//         if (
+//             reconnectTimer
+//         ) {
 
-            clearTimeout(
-                reconnectTimer
-            );
+//             clearTimeout(
+//                 reconnectTimer
+//             );
 
-            reconnectTimer = null;
+//             reconnectTimer = null;
 
-        }
+//         }
 
-        try {
+//         try {
 
-            socket.send(
-                JSON.stringify({
-                    type:
-                        "register_client"
-                })
-            );
+//             socket.send(
+//                 JSON.stringify({
+//                     type:
+//                         "register_client"
+//                 })
+//             );
 
-        } catch (
-            error
-        ) {
+//         } catch (
+//             error
+//         ) {
 
-            try {
-                socket.close();
-            } catch (
-                e
-            ) {}
+//             try {
+//                 socket.close();
+//             } catch (
+//                 e
+//             ) {}
 
-        }
+//         }
 
-    };
+//     };
 
-    socket.onmessage = (
-        event
-    ) => {
+//     socket.onmessage = (
+//         event
+//     ) => {
 
-        let msg;
+//         let msg;
 
-        try {
+//         try {
 
-            msg =
-                JSON.parse(
-                    event.data
-                );
+//             msg =
+//                 JSON.parse(
+//                     event.data
+//                 );
 
-        } catch (
-            error
-        ) {
+//         } catch (
+//             error
+//         ) {
 
-            return;
+//             return;
 
-        }
+//         }
 
-        if (
-            msg.type ===
-            "registered"
-        ) {
+//         if (
+//             msg.type ===
+//             "registered"
+//         ) {
 
-            return;
+//             return;
 
-        }
+//         }
 
-        if (
-            msg.type ===
-            "process_result"
-        ) {
+//         if (
+//             msg.type ===
+//             "process_result"
+//         ) {
 
-            const request =
-                pendingRequests.get(
-                    msg.requestId
-                );
+//             const request =
+//                 pendingRequests.get(
+//                     msg.requestId
+//                 );
 
-            if (
-                !request
-            ) {
+//             if (
+//                 !request
+//             ) {
 
-                return;
+//                 return;
 
-            }
+//             }
 
-            request.resolve(
-                msg.result
-            );
+//             request.resolve(
+//                 msg.result
+//             );
 
-            pendingRequests.delete(
-                msg.requestId
-            );
+//             pendingRequests.delete(
+//                 msg.requestId
+//             );
 
-            return;
+//             return;
 
-        }
+//         }
 
-        if (
-            msg.type ===
-            "error"
-        ) {
+//         if (
+//             msg.type ===
+//             "error"
+//         ) {
 
-            if (
-                msg.requestId
-            ) {
+//             if (
+//                 msg.requestId
+//             ) {
 
-                const request =
-                    pendingRequests.get(
-                        msg.requestId
-                    );
+//                 const request =
+//                     pendingRequests.get(
+//                         msg.requestId
+//                     );
 
-                if (
-                    request
-                ) {
+//                 if (
+//                     request
+//                 ) {
 
-                    request.reject(
-                        new Error(
-                            msg.error ||
-                            "Server error"
-                        )
-                    );
+//                     request.reject(
+//                         new Error(
+//                             msg.error ||
+//                             "Server error"
+//                         )
+//                     );
 
-                    pendingRequests.delete(
-                        msg.requestId
-                    );
+//                     pendingRequests.delete(
+//                         msg.requestId
+//                     );
 
-                }
+//                 }
 
-            }
+//             }
 
-            return;
+//             return;
 
-        }
+//         }
 
-    };
+//     };
 
-    socket.onerror = (
-        error
-    ) => {
-        clearTimeout(
-            connectionTimeout
-        );
-        setConnectionStatus(false);
+//     socket.onerror = (
+//         error
+//     ) => {
+//         clearTimeout(
+//             connectionTimeout
+//         );
+//         setConnectionStatus(false);
 
-    };
+//     };
 
-    socket.onclose = (
-        event
-    ) => {
-        clearTimeout(
-            connectionTimeout
-        );
-        setConnectionStatus(false);
+//     socket.onclose = (
+//         event
+//     ) => {
+//         clearTimeout(
+//             connectionTimeout
+//         );
+//         setConnectionStatus(false);
 
-        if (
-            wsB === socket
-        ) {
+//         if (
+//             wsB === socket
+//         ) {
 
-            wsB = null;
+//             wsB = null;
 
-        }
+//         }
 
-        for (
-            const [
-                requestId,
-                request
-            ]
-            of pendingRequests
-        ) {
+//         for (
+//             const [
+//                 requestId,
+//                 request
+//             ]
+//             of pendingRequests
+//         ) {
 
-            try {
+//             try {
 
-                request.reject(
-                    new Error(
-                        "WebSocket B bị mất kết nối"
-                    )
-                );
+//                 request.reject(
+//                     new Error(
+//                         "WebSocket B bị mất kết nối"
+//                     )
+//                 );
 
-            } catch (
-                error
-            ) {}
+//             } catch (
+//                 error
+//             ) {}
 
-            pendingRequests.delete(
-                requestId
-            );
+//             pendingRequests.delete(
+//                 requestId
+//             );
 
-        }
+//         }
 
-        if (
-            !manuallyClosed
-        ) {
+//         if (
+//             !manuallyClosed
+//         ) {
 
-            scheduleReconnect();
+//             scheduleReconnect();
 
-        }
+//         }
 
-    };
+//     };
 
-}
+// }
 
-function scheduleReconnect() {
+// function scheduleReconnect() {
 
-    if (
-        manuallyClosed
-    ) {
-        return;
-    }
+//     if (
+//         manuallyClosed
+//     ) {
+//         return;
+//     }
 
-    if (
-        reconnectTimer
-    ) {
-        return;
-    }
+//     if (
+//         reconnectTimer
+//     ) {
+//         return;
+//     }
 
-    reconnectAttempts++;
+//     reconnectAttempts++;
 
-    const delay =
-        Math.min(
-            RECONNECT_DELAY *
-                Math.pow(
-                    2,
-                    reconnectAttempts - 1
-                ),
-            MAX_RECONNECT_DELAY
-        );
+//     const delay =
+//         Math.min(
+//             RECONNECT_DELAY *
+//                 Math.pow(
+//                     2,
+//                     reconnectAttempts - 1
+//                 ),
+//             MAX_RECONNECT_DELAY
+//         );
 
-    reconnectTimer =
-        setTimeout(
-            () => {
+//     reconnectTimer =
+//         setTimeout(
+//             () => {
 
-                reconnectTimer =
-                    null;
+//                 reconnectTimer =
+//                     null;
 
-                if (
-                    manuallyClosed
-                ) {
-                    return;
-                }
+//                 if (
+//                     manuallyClosed
+//                 ) {
+//                     return;
+//                 }
 
-                connectWebSocket();
+//                 connectWebSocket();
 
-            },
-            delay
-        );
+//             },
+//             delay
+//         );
 
-}
+// }
 
-function reconnectWebSocket() {
+// function reconnectWebSocket() {
 
-    manuallyClosed = false;
+//     manuallyClosed = false;
 
-    if (
-        reconnectTimer
-    ) {
+//     if (
+//         reconnectTimer
+//     ) {
 
-        clearTimeout(
-            reconnectTimer
-        );
+//         clearTimeout(
+//             reconnectTimer
+//         );
 
-        reconnectTimer = null;
+//         reconnectTimer = null;
 
-    }
+//     }
 
-    if (
-        wsB
-    ) {
+//     if (
+//         wsB
+//     ) {
 
-        try {
+//         try {
 
-            wsB.close();
+//             wsB.close();
 
-        } catch (
-            error
-        ) {}
+//         } catch (
+//             error
+//         ) {}
 
-    }
+//     }
 
-    wsB = null;
+//     wsB = null;
 
-    reconnectAttempts = 0;
+//     reconnectAttempts = 0;
 
-    setConnectionStatus(false);
+//     setConnectionStatus(false);
 
-    connectWebSocket();
+//     connectWebSocket();
 
-}
+// }
 
-function closeWebSocket() {
+// function closeWebSocket() {
 
-    manuallyClosed = true;
+//     manuallyClosed = true;
 
-    setConnectionStatus(false);
+//     setConnectionStatus(false);
 
-    if (
-        reconnectTimer
-    ) {
+//     if (
+//         reconnectTimer
+//     ) {
 
-        clearTimeout(
-            reconnectTimer
-        );
+//         clearTimeout(
+//             reconnectTimer
+//         );
 
-        reconnectTimer = null;
+//         reconnectTimer = null;
 
-    }
+//     }
 
-    if (
-        wsB
-    ) {
+//     if (
+//         wsB
+//     ) {
 
-        try {
+//         try {
 
-            wsB.close();
+//             wsB.close();
 
-        } catch (
-            error
-        ) {}
+//         } catch (
+//             error
+//         ) {}
 
-    }
+//     }
 
-    wsB = null;
+//     wsB = null;
 
-}
+// }
 
-function isWebSocketConnected() {
+// function isWebSocketConnected() {
 
-    return (
-        wsB !== null &&
-        wsB.readyState ===
-            WebSocket.OPEN
-    );
+//     return (
+//         wsB !== null &&
+//         wsB.readyState ===
+//             WebSocket.OPEN
+//     );
 
-}
+// }
 
-function processByA(
-    inputList
-) {
+// function processByA(
+//     inputList
+// ) {
 
-    return new Promise(
-        (
-            resolve,
-            reject
-        ) => {
+//     return new Promise(
+//         (
+//             resolve,
+//             reject
+//         ) => {
 
-            if (
-                !Array.isArray(
-                    inputList
-                )
-            ) {
+//             if (
+//                 !Array.isArray(
+//                     inputList
+//                 )
+//             ) {
 
-                reject(
-                    new Error(
-                        "inputList phải là một mảng"
-                    )
-                );
+//                 reject(
+//                     new Error(
+//                         "inputList phải là một mảng"
+//                     )
+//                 );
 
-                return;
+//                 return;
 
-            }
+//             }
 
-            if (
-                !wsB ||
-                wsB.readyState !==
-                    WebSocket.OPEN
-            ) {
+//             if (
+//                 !wsB ||
+//                 wsB.readyState !==
+//                     WebSocket.OPEN
+//             ) {
 
-                reject(
-                    new Error(
-                        "WebSocket B chưa kết nối"
-                    )
-                );
+//                 reject(
+//                     new Error(
+//                         "WebSocket B chưa kết nối"
+//                     )
+//                 );
 
-                return;
+//                 return;
 
-            }
+//             }
 
-            const requestId =
-                crypto.randomUUID();
+//             const requestId =
+//                 crypto.randomUUID();
 
-            pendingRequests.set(
-                requestId,
-                {
-                    resolve:
-                        resolve,
+//             pendingRequests.set(
+//                 requestId,
+//                 {
+//                     resolve:
+//                         resolve,
 
-                    reject:
-                        reject,
+//                     reject:
+//                         reject,
 
-                    createdAt:
-                        Date.now(),
+//                     createdAt:
+//                         Date.now(),
 
-                    data:
-                        inputList
-                }
-            );
+//                     data:
+//                         inputList
+//                 }
+//             );
 
-            try {
+//             try {
 
-                wsB.send(
-                    JSON.stringify({
+//                 wsB.send(
+//                     JSON.stringify({
 
-                        type:
-                            "process",
+//                         type:
+//                             "process",
 
-                        requestId:
-                            requestId,
+//                         requestId:
+//                             requestId,
 
-                        data:
-                            inputList
+//                         data:
+//                             inputList
 
-                    })
-                );
+//                     })
+//                 );
 
-            } catch (
-                error
-            ) {
+//             } catch (
+//                 error
+//             ) {
 
-                pendingRequests.delete(
-                    requestId
-                );
+//                 pendingRequests.delete(
+//                     requestId
+//                 );
 
-                reject(
-                    error
-                );
+//                 reject(
+//                     error
+//                 );
 
-            }
+//             }
 
-        }
-    );
+//         }
+//     );
 
-}
+// }
 
-function processByAWithTimeout(
-    inputList,
-    timeout = 30000
-) {
+// function processByAWithTimeout(
+//     inputList,
+//     timeout = 30000
+// ) {
 
-    return new Promise(
-        (
-            resolve,
-            reject
-        ) => {
+//     return new Promise(
+//         (
+//             resolve,
+//             reject
+//         ) => {
 
-            let finished =
-                false;
+//             let finished =
+//                 false;
 
-            const timer =
-                setTimeout(
-                    () => {
+//             const timer =
+//                 setTimeout(
+//                     () => {
 
-                        if (
-                            finished
-                        ) {
-                            return;
-                        }
+//                         if (
+//                             finished
+//                         ) {
+//                             return;
+//                         }
 
-                        finished =
-                            true;
+//                         finished =
+//                             true;
 
-                        reject(
-                            new Error(
-                                "A xử lý quá thời gian"
-                            )
-                        );
+//                         reject(
+//                             new Error(
+//                                 "A xử lý quá thời gian"
+//                             )
+//                         );
 
-                    },
-                    timeout
-                );
+//                     },
+//                     timeout
+//                 );
 
-            processByA(
-                inputList
-            )
-                .then(
-                    result => {
+//             processByA(
+//                 inputList
+//             )
+//                 .then(
+//                     result => {
 
-                        if (
-                            finished
-                        ) {
-                            return;
-                        }
+//                         if (
+//                             finished
+//                         ) {
+//                             return;
+//                         }
 
-                        finished =
-                            true;
+//                         finished =
+//                             true;
 
-                        clearTimeout(
-                            timer
-                        );
+//                         clearTimeout(
+//                             timer
+//                         );
 
-                        resolve(
-                            result
-                        );
+//                         resolve(
+//                             result
+//                         );
 
-                    }
-                )
-                .catch(
-                    error => {
+//                     }
+//                 )
+//                 .catch(
+//                     error => {
 
-                        if (
-                            finished
-                        ) {
-                            return;
-                        }
+//                         if (
+//                             finished
+//                         ) {
+//                             return;
+//                         }
 
-                        finished =
-                            true;
+//                         finished =
+//                             true;
 
-                        clearTimeout(
-                            timer
-                        );
+//                         clearTimeout(
+//                             timer
+//                         );
 
-                        reject(
-                            error
-                        );
+//                         reject(
+//                             error
+//                         );
 
-                    }
-                );
+//                     }
+//                 );
 
-        }
-    );
+//         }
+//     );
 
-}
+// }
 
-setConnectionStatus(false);
+// setConnectionStatus(false);
 
-connectWebSocket();
+// connectWebSocket();
 
 // let bssDFP =
 //   "H142+dw+8kZum/WtQuswUQ==|i8JjTAeNbSWw8BSkSvTjx1aAB3DOkTNLaNX6bk0sTzFDiAF/3Rw1bnHoAgMixYnKglUufjg+2T/sUqvmlF/0UI/zqQau348SiwfR6Bh4kw==|ewkWrRVpFOAvJPmE|08|1";
