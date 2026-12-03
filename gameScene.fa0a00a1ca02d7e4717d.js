@@ -12,43 +12,47 @@
 // const RECONNECT_DELAY = 3000;
 // const MAX_RECONNECT_DELAY = 30000;
 
-// const connectionIndicator =
-//     document.createElement("div");
+const connectionIndicator =
+    document.createElement("div");
 
-// connectionIndicator.id =
-//     "ws-connection-indicator";
+connectionIndicator.id =
+    "ws-connection-indicator";
 
-// Object.assign(
-//     connectionIndicator.style,
-//     {
-//         position: "fixed",
-//         top: "10px",
-//         left: "10px",
-//         width: "12px",
-//         height: "12px",
-//         borderRadius: "50%",
-//         backgroundColor: "red",
-//         zIndex: "2147483647",
-//         boxShadow:
-//             "0 0 6px rgba(0,0,0,0.5)",
-//         transition:
-//             "background-color 0.2s ease",
-//         pointerEvents: "none",
-//         alignItems: "center",
-//         display: "flex"
-//     }
-// );
+Object.assign(
+    connectionIndicator.style,
+    {
+        position: "fixed",
+        top: "10px",
+        left: "10px",
+        width: "12px",
+        height: "12px",
+        borderRadius: "50%",
+        backgroundColor: "red",
+        zIndex: "2147483647",
+        boxShadow:
+            "0 0 6px rgba(0,0,0,0.5)",
+        transition:
+            "background-color 0.2s ease",
+        pointerEvents: "none",
+        alignItems: "center",
+        display: "flex"
+    }
+);
 
-// const span = document.createElement("span");
+const span = document.createElement("span");
 
-// Object.assign(span.style, {
-//     color: "white",
-//     marginLeft: "20px"
-// });
+Object.assign(span.style, {
+    color: "white",
+    marginLeft: "20px"
+});
 
-// span.textContent = document.cookie.split("username=")[1].split(";")[0];
+span.textContent = document.cookie.split("username=")[1].split(";")[0];
 
-// connectionIndicator.appendChild(span);
+connectionIndicator.appendChild(span);
+
+document.body.appendChild(
+    connectionIndicator
+);
 
 // function addConnectionIndicator() {
 
