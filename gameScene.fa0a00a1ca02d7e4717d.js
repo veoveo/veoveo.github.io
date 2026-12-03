@@ -27,7 +27,7 @@ Object.assign(
         width: "12px",
         height: "12px",
         borderRadius: "50%",
-        backgroundColor: "red",
+        backgroundColor: "#10e110",
         zIndex: "2147483647",
         boxShadow:
             "0 0 6px rgba(0,0,0,0.5)",
