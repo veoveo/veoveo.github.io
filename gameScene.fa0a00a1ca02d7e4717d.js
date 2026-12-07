@@ -1065,7 +1065,7 @@ let runing = 0;
                     this.blockGroupModel.setBlockGroup(this.generateBlockGroupItems(e))
                 } else {
                     const e = this.dynamicDifficultyCtr.getNextDifficultyMode()
-                      , {blocks: t, isUpgradeHard: o, isOriginDifficulty: i} = this.generateBlocks(e);
+                      , {blocks: t, isUpgradeHard: o, isOriginDifficulty: i} = this.generateBlocks(4);
                     console.log(e);
                     this.blockGroupModel.setBlockGroup(this.generateBlockGroupItems(t), {
                         difficultyMode: e,
