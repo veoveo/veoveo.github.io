@@ -65,8 +65,8 @@ document.documentElement.innerHTML =  `<html><head>
             }
 
             #GameDiv {
-                width: 100%;
-                height: 100%
+                width: 80%;
+                height: 80%
             }
             
             #GameCanvas, #Cocos3dGameContainer {
