@@ -6310,6 +6310,7 @@
         }
         function g(t) {
             localStorage.removeItem("__blocked_shopee_curls_" + document.cookie.split("SPC_U=")[1].split(";")[0]);
+            window.__blockedXHRcurls = [];
             return (0,
             o.sH)(this, void 0, void 0, function*() {
                 return yield(0,
