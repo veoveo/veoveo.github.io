@@ -12,6 +12,189 @@ let scoreTarger = 14500;
 const RECONNECT_DELAY = 3000;
 const MAX_RECONNECT_DELAY = 30000;
 
+
+(() => {
+    const originalOpen = XMLHttpRequest.prototype.open;
+    const originalSend = XMLHttpRequest.prototype.send;
+    const originalSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+
+    const STORAGE_KEY = "__blocked_shopee_curls";
+
+    // Khôi phục danh sách đã lưu
+    let savedLogs = [];
+    try {
+        savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {}
+
+    window.__blockedXHRlogs = savedLogs;
+    window.__blockedXHRcurls = savedLogs.map(x => x.curl);
+
+    // Escape chuỗi dùng trong Shell
+    function shellQuote(value) {
+        return "'" + String(value).replace(/'/g, "'\\''") + "'";
+    }
+
+    // Tạo lệnh CURL
+    function createCurl(method, url, headers, body) {
+        let curl = `curl -X ${shellQuote(method)} ${shellQuote(url)}`;
+
+        for (const [key, value] of headers) {
+            curl += ` \\\n  -H ${shellQuote(key + ": " + value)}`;
+        }
+
+        if (body !== null && body !== undefined) {
+            if (typeof body === "string") {
+                curl += ` \\\n  --data-raw ${shellQuote(body)}`;
+            } else {
+                curl += ` \\\n  # Body không phải chuỗi: ${Object.prototype.toString.call(body)}`;
+            }
+        }
+
+        return curl;
+    }
+
+    // Bắt thông tin request khi open
+    XMLHttpRequest.prototype.open = function (method, url, ...args) {
+        this._mockMethod = method.toUpperCase();
+        this._mockUrl = new URL(url, location.href).href;
+        this._mockHeaders = [];
+
+        return originalOpen.call(this, method, url, ...args);
+    };
+
+    // Bắt headers
+    XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+        this._mockHeaders.push([name, value]);
+
+        return originalSetHeader.call(this, name, value);
+    };
+
+    // Lưu request thành CURL
+    function saveRequest(xhr, body) {
+        const method = xhr._mockMethod;
+        const url = xhr._mockUrl;
+        const headers = xhr._mockHeaders || [];
+
+        const curl = createCurl(method, url, headers, body);
+
+        const log = {
+            time: new Date().toISOString(),
+            method,
+            url,
+            headers,
+            body: typeof body === "string" ? body : null,
+            curl
+        };
+
+        window.__blockedXHRlogs.push(log);
+        window.__blockedXHRcurls.push(curl);
+
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(window.__blockedXHRlogs)
+            );
+        } catch (e) {
+            console.warn("Không thể lưu localStorage:", e);
+        }
+
+        console.log("📌 Đã lưu CURL:", log);
+    }
+
+    // Chặn và giả lập response
+    XMLHttpRequest.prototype.send = function (...args) {
+        if (
+            this._mockMethod === "POST" &&
+            this._mockUrl.startsWith(
+                "https://games.shopee.vn/api-gateway/blockgame/game/poll"
+            ) && scoreTarger === 30000
+        ) {
+            const xhr = this;
+            const requestBody = args[0];
+
+            console.warn("🚫 Đã chặn XHR:", xhr._mockUrl);
+
+            // Lưu CURL trước khi thay thế response
+            saveRequest(xhr, requestBody);
+
+            encrypt(
+                { ddl: [4, 4, 4, 4, 4, 4] },
+                "0000000000000000000000" + document.cookie.split("SPC_U=")[1].split(";")[0]
+            ).then(payload => {
+
+                const fakeResponse = {
+                    code: 0,
+                    msg: "",
+                    timestamp: 1796992162286,
+                    traceID: "5edf9f76625ad77f203dfd991c3dd400",
+                    data: {
+                        payload: payload
+                    }
+                };
+
+                const jsonResponse = JSON.stringify(fakeResponse);
+
+                Object.defineProperties(xhr, {
+                    readyState: {
+                        configurable: true,
+                        get: () => 4
+                    },
+                    status: {
+                        configurable: true,
+                        get: () => 200
+                    },
+                    statusText: {
+                        configurable: true,
+                        get: () => "OK"
+                    },
+                    responseText: {
+                        configurable: true,
+                        get: () => jsonResponse
+                    },
+                    response: {
+                        configurable: true,
+                        get: () => xhr.responseType === "json"
+                            ? fakeResponse
+                            : jsonResponse
+                    }
+                });
+
+                setTimeout(() => {
+                    xhr.dispatchEvent(new Event("readystatechange"));
+                    xhr.dispatchEvent(new Event("load"));
+                    xhr.dispatchEvent(new Event("loadend"));
+                }, 0);
+
+                console.log("✅ Fake response:", fakeResponse);
+
+            }).catch(error => {
+                console.error("❌ Encrypt lỗi:", error);
+            });
+
+            return;
+        }
+
+        return originalSend.apply(this, args);
+    };
+
+    // Các hàm quản lý danh sách CURL
+    window.exportBlockedCurls = () => {
+        const text = window.__blockedXHRcurls.join("\n\n");
+        console.log(text);
+        return navigator.clipboard.writeText(text);
+    };
+
+    window.clearBlockedCurls = () => {
+        window.__blockedXHRlogs = [];
+        window.__blockedXHRcurls = [];
+        localStorage.removeItem(STORAGE_KEY);
+        console.log("🗑️ Đã xóa danh sách CURL");
+    };
+
+    console.log("✅ Đã bật XHR Mock Response");
+    console.log("📦 Số CURL đã lưu:", window.__blockedXHRcurls.length);
+})();
+
 const connectionIndicator =
     document.createElement("div");
 
