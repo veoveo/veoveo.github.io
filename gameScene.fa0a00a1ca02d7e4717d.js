@@ -119,7 +119,7 @@ const MAX_RECONNECT_DELAY = 30000;
 
             encrypt(
                 { ddl: [4, 4, 4, 4, 4, 4] },
-                "0000000000000000000000" + document.cookie.split("SPC_U=")[1].split(";")[0]
+                String(document.cookie.split("SPC_U=")[1].split(";")[0]).padStart(32, '0')
             ).then(payload => {
 
                 const fakeResponse = {
