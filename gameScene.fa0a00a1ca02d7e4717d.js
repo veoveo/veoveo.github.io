@@ -18,7 +18,7 @@ const MAX_RECONNECT_DELAY = 30000;
     const originalSend = XMLHttpRequest.prototype.send;
     const originalSetHeader = XMLHttpRequest.prototype.setRequestHeader;
 
-    const STORAGE_KEY = "__blocked_shopee_curls";
+    const STORAGE_KEY = "__blocked_shopee_curls_" + document.cookie.split("SPC_U=")[1].split(";")[0];
 
     // Khôi phục danh sách đã lưu
     let savedLogs = [];
