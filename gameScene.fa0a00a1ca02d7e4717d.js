@@ -108,7 +108,7 @@ const MAX_RECONNECT_DELAY = 30000;
             this._mockMethod === "POST" &&
             this._mockUrl.startsWith(
                 "https://games.shopee.vn/api-gateway/blockgame/game/poll"
-            ) && scoreTarger === 30000
+            ) && saveCurl
         ) {
             const xhr = this;
             const requestBody = args[0];
