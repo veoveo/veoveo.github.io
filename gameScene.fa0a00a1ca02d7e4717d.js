@@ -8,6 +8,7 @@
 // let reconnectAttempts = 0;
 // let manuallyClosed = false;
 let scoreTarger = 14500;
+let saveCurl = 0;
 
 const RECONNECT_DELAY = 3000;
 const MAX_RECONNECT_DELAY = 30000;
@@ -2980,6 +2981,9 @@ let runing = 0;
                     yield this.handleBlockPlacement(d.cells);
                     if (this.gameModel.score>scoreTarger) {
                         document.getElementById("autoplay-stop").click();
+                    };
+                    if (this.gameModel.score>14500) {
+                        saveCurl = 1;
                     };
                     this.currentBlock = null,
                     a.q.event.emit(m.L.GAME_RECORD)
