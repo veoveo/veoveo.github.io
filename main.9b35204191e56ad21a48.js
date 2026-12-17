@@ -1,4 +1,5 @@
 /*! For license information please see main.9b35204191e56ad21a48.js.LICENSE.txt */
+let saveCurl = 0;
 "use strict";
 (window.webpackChunkblock_blast_fe = window.webpackChunkblock_blast_fe || []).push([[792], {
     1973(t, e, i) {
