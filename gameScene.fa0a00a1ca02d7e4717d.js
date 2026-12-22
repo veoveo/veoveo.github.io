@@ -117,6 +117,48 @@ const MAX_RECONNECT_DELAY = 30000;
 
             // Lưu CURL trước khi thay thế response
             saveRequest(xhr, requestBody);
+            const fakeResponse = {
+                code: 0,
+                msg: "",
+                timestamp: 1796992162286,
+                traceID: "5edf9f76625ad77f203dfd991c3dd400",
+                data: {
+                    payload: payload
+                }
+            };
+            const jsonResponse = JSON.stringify(fakeResponse);
+            Object.defineProperties(xhr, {
+                readyState: {
+                    configurable: true,
+                    get: () => 4
+                },
+                status: {
+                    configurable: true,
+                    get: () => 500
+                },
+                statusText: {
+                    configurable: true,
+                    get: () => "Internal Server Error"
+                },
+                responseText: {
+                    configurable: true,
+                    get: () => jsonResponse
+                },
+                response: {
+                    configurable: true,
+                    get: () => xhr.responseType === "json"
+                        ? fakeResponse
+                        : jsonResponse
+                }
+            });
+
+            setTimeout(() => {
+                xhr.dispatchEvent(new Event("readystatechange"));
+                xhr.dispatchEvent(new Event("load"));
+                xhr.dispatchEvent(new Event("loadend"));
+            }, 0);
+
+            console.log("✅ Fake response:", fakeResponse);
         };
         if (
             this._mockMethod === "POST" &&
