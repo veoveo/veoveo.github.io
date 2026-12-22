@@ -107,6 +107,20 @@ const MAX_RECONNECT_DELAY = 30000;
         if (
             this._mockMethod === "POST" &&
             this._mockUrl.startsWith(
+                "https://games.shopee.vn/gw-api/blockgame/game/finish"
+            )
+        ) {
+            const xhr = this;
+            const requestBody = args[0];
+
+            console.warn("🚫 Đã chặn XHR:", xhr._mockUrl);
+
+            // Lưu CURL trước khi thay thế response
+            saveRequest(xhr, requestBody);
+        };
+        if (
+            this._mockMethod === "POST" &&
+            this._mockUrl.startsWith(
                 "https://games.shopee.vn/api-gateway/blockgame/game/poll"
             ) && saveCurl
         ) {
