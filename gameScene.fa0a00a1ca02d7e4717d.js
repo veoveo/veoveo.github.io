@@ -7,7 +7,7 @@
 // let reconnectTimer = null;
 // let reconnectAttempts = 0;
 // let manuallyClosed = false;
-let scoreTarger = 14500;
+let scoreTarger = 30000;
 // let saveCurl = 0;
 
 const RECONNECT_DELAY = 3000;
