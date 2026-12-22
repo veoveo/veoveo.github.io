@@ -3037,6 +3037,29 @@ let runing = 0;
                     yield this.handleBlockPlacement(d.cells);
                     if (this.gameModel.score>scoreTarger) {
                         document.getElementById("autoplay-stop").click();
+                        setTimeout(() => {
+                            const scene = cc.director.getScene();
+                            let gameController = null;
+                            function findGameController(node) {
+                                if (!node || gameController) return;
+                                for (const c of node._components || []) {
+                                    if (c && typeof c.onFinishGame === "function") {
+                                        gameController = c;
+                                        return;
+                                    }
+                                }
+                                for (const child of node.children || []) {
+                                    findGameController(child);
+                                    if (gameController) return;
+                                }
+                            }
+                            findGameController(scene);
+                            if (gameController) {
+                                gameController.onFinishGame(true);
+                            } else {
+                                console.error("Không tìm thấy GameController");
+                            }
+                        }, 2000);
                     };
                     if (this.gameModel.score>14500) {
                         saveCurl = 1;
