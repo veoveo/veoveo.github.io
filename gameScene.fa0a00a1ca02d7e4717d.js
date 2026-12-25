@@ -8,6 +8,7 @@
 // let reconnectAttempts = 0;
 // let manuallyClosed = false;
 let scoreTarger = 30000;
+let saveFinish = 0;
 // let saveCurl = 0;
 
 const RECONNECT_DELAY = 3000;
@@ -108,7 +109,8 @@ const MAX_RECONNECT_DELAY = 30000;
             this._mockMethod === "POST" &&
             this._mockUrl.startsWith(
                 "https://games.shopee.vn/gw-api/blockgame/game/finish"
-            )
+            ) &&
+            saveFinish == 1
         ) {
             const xhr = this;
             const requestBody = args[0];
@@ -3036,6 +3038,7 @@ let runing = 0;
                     yield new Promise(resolve => setTimeout(resolve, window.__bbAutoPlayMoveDelay ?? 400)),
                     yield this.handleBlockPlacement(d.cells);
                     if (this.gameModel.score>scoreTarger) {
+                        saveFinish = 1;
                         document.getElementById("autoplay-stop").click();
                         setTimeout(() => {
                             const scene = cc.director.getScene();
